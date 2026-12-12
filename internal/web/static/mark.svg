@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 184" width="256" height="184" role="img" aria-labelledby="title">
+  <title id="title">Bluemine の青いアーチから顔を出す Gopher くん</title>
+  <desc>Renee French 氏による Go Gopher（https://go.dev/blog/gopher）を基に、Bluemine 用に描き直しました。原作は CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）です。</desc>
+
+  <!-- 青いアーチの左右に三つずつのブロックを並べ、中央の要石でつなぎます。 -->
+  <g fill="#164fe3">
+    <g id="side">
+      <path d="M2 162C1 136 2 117 10 97Q11 94 14 95L45 107Q48 108 47 111C40 128 40 145 40 162Q40 165 37 165H5Q2 165 2 162Z"/>
+      <path d="M14 86Q22 65 39 46Q41 44 43 46L69 69Q71 71 69 73Q57 86 51 100Q50 103 47 102L16 90Q13 89 14 86Z"/>
+      <path d="M46 37Q65 18 91 9Q94 8 95 11L105 44Q106 47 103 48Q85 55 74 65Q72 67 70 65L46 42Q43 40 46 37Z"/>
+    </g>
+    <use href="#side" transform="translate(256 0) scale(-1 1)"/>
+    <path d="M101 9Q100 6 103 5Q128 -1 153 5Q156 6 155 9L145 42Q144 45 141 44Q128 42 115 44Q112 45 111 42Z"/>
+  </g>
+
+  <!-- 頭と丸耳、白目、鼻と前歯、手前に添えた両手の順に重ねます。 -->
+  <g stroke="#0b1c40" stroke-width="4.5" stroke-linejoin="round">
+    <path fill="#50d8f5" d="M128 60Q105 60 85 74C69 56 41 81 59 100C43 126 43 156 60 170Q64 174 71 174H185Q192 174 196 170C213 156 213 126 197 100C215 81 187 56 171 74Q151 60 128 60Z"/>
+    <path fill="#0b1c40" stroke="none" d="M64 93C58 85 68 75 76 81Q69 86 64 93ZM192 93C198 85 188 75 180 81Q187 86 192 93Z"/>
+    <g fill="#fff" stroke-width="3.6">
+      <circle cx="99" cy="112" r="29"/>
+      <circle cx="157" cy="112" r="29"/>
+    </g>
+    <g id="eye" stroke="none">
+      <circle fill="#0b1c40" cx="107" cy="112" r="10.5"/>
+      <circle fill="#fff" cx="109.5" cy="107.5" r="3"/>
+    </g>
+    <use href="#eye" x="42"/>
+    <g stroke-width="3.2">
+      <path fill="#fff" d="M112 145V159C112 170 128 170 128 160C128 170 144 170 144 159V145Z"/>
+      <path d="M128 148V160"/>
+      <path fill="#ffda9e" d="M128 148C117 156 101 154 103 143C105 128 150 128 153 143C155 154 139 156 128 148Z"/>
+    </g>
+    <ellipse fill="#0b1c40" stroke="none" cx="128" cy="133.5" rx="13" ry="7.5"/>
+    <path id="paw" fill="#ffda9e" stroke-width="4" d="M59 171C59 151 91 151 91 171C91 180 83 182 80 176Q75 184 70 176C67 182 59 180 59 171Z"/>
+    <use href="#paw" x="106"/>
+  </g>
+</svg>

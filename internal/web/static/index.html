@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Bluemine</title>
+  <script src="/theme.js"></script>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/bulma/bulma.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/views.css">
+  <link rel="stylesheet" href="/schedule.css">
+  <link rel="stylesheet" href="/gantt.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!--
+  [コンポーネント概要]
+  #entry は管理者登録とログインの共通画面です。
+  #first は初回登録、#login は登録後に表示し、送信結果を各フォームの下部に表示します。
+  OSS 一覧は入力を保ったまま別のタブで開けます。
+  -->
+  <main id="entry" class="hero is-fullheight scheme-bis" hidden>
+    <div class="hero-body is-justify-content-center">
+      <div class="box p-0 is-overflow-hidden">
+        <div class="columns is-gapless m-0">
+          <div class="column is-5 is-hidden-mobile landscape" aria-hidden="true"></div>
+          <section class="column is-flex is-align-items-center">
+            <div class="intro">
+              <div class="title is-4 is-flex is-align-items-center is-gap-3 mb-5">
+                <img src="/mark.svg" width="56" height="40" alt="" title="Go Gopher 原作　Renee French 氏（CC BY 4.0）"><span class="app-name clip">Bluemine</span>
+              </div>
+              <form id="login" hidden method="post">
+                <h1 class="title is-5">ログイン</h1>
+                <div class="field"><label class="label" for="sign-login">ログイン名</label><div class="control"><input class="input" type="text" id="sign-login" name="login" required maxlength="80" autocomplete="username"></div></div>
+                <div class="field"><label class="label" for="sign-password">パスワード</label><div class="control"><input class="input" type="password" id="sign-password" name="password" required autocomplete="current-password"></div></div>
+                <p class="error help is-danger" role="alert"></p>
+                <button class="button is-link is-fullwidth mt-5" type="submit">ログイン</button>
+              </form>
+              <form id="first" hidden method="post">
+                <h1 class="title is-5 mb-2">管理者を登録</h1>
+                <p class="has-text-text is-size-7 mb-5">最初のアカウントで利用者とプロジェクトを管理します。</p>
+                <div class="field"><label class="label" for="setup-login">ログイン名</label><div class="control"><input class="input" type="text" id="setup-login" name="login" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]*" autocomplete="username" placeholder="半角英数字で開始"></div></div>
+                <div class="field"><label class="label" for="setup-name">表示名</label><div class="control"><input class="input" type="text" id="setup-name" name="name" required maxlength="80" placeholder="氏名など、チケット上での名前"></div></div>
+                <div class="field"><label class="label" for="setup-password">パスワード <small class="has-text-weight-normal has-text-text ml-1">8〜72 バイト</small></label><div class="control"><input class="input" type="password" id="setup-password" name="password" required autocomplete="new-password"></div></div>
+                <div class="field"><label class="label" for="setup-confirm">パスワードの確認</label><div class="control"><input class="input" type="password" id="setup-confirm" name="confirm" required autocomplete="new-password"></div></div>
+                <p class="error help is-danger" role="alert"></p>
+                <button class="button is-link is-fullwidth mt-5" type="submit"><span>登録して始める</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+              </form>
+              <p class="mt-5 has-text-centered is-size-7"><a href="/oss" target="_blank" rel="noopener">使用している OSS 一覧</a></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ---------------------------------------- -->
+  <!--
+  [コンポーネント概要]
+  #sidebar は表示形式とプロジェクトを選ぶメニューです。
+  #management は管理者のみ、#project-members は参加者を管理できる場合に表示します。
+  小さい画面では #toggle と #shade でメニューを開閉します。
+  -->
+  <div id="workspace" class="is-flex scheme-bis" hidden>
+    <aside id="sidebar" class="menu is-flex-direction-column p-4">
+      <div class="is-flex is-align-items-center is-gap-3 title is-4 px-2 my-3">
+        <img src="/mark.svg" width="46" height="33" alt="" title="Go Gopher 原作　Renee French 氏（CC BY 4.0）"><span class="app-name clip">Bluemine</span>
+      </div>
+      <ul id="views" class="menu-list mt-5" aria-label="表示形式"></ul>
+      <hr class="my-4">
+      <div class="menu-label is-flex is-align-items-center is-justify-content-space-between pl-3 my-0">
+        プロジェクト
+        <button type="button" id="add-project" class="button is-ghost has-text-link-on-scheme" aria-label="プロジェクトを追加" title="プロジェクトを追加"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus"/></svg></button>
+      </div>
+      <ul id="projects" class="menu-list mt-1" aria-label="プロジェクトの選択"></ul>
+      <div class="mt-auto">
+        <nav id="management" aria-label="システム管理" hidden>
+          <hr class="my-4">
+          <p class="menu-label pl-3">システム管理</p>
+          <ul class="menu-list">
+            <li><button id="manage-users" class="is-flex is-align-items-center is-gap-3" data-manage="users"><svg class="icon" aria-hidden="true"><use href="/icons.svg#user"/></svg>ユーザー</button></li>
+            <li><button id="manage-groups" class="is-flex is-align-items-center is-gap-3" data-manage="groups"><svg class="icon" aria-hidden="true"><use href="/icons.svg#group"/></svg>グループ</button></li>
+            <li><button id="manage-roles" class="is-flex is-align-items-center is-gap-3" data-manage="roles"><svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"/></svg>ロールと権限</button></li>
+          </ul>
+        </nav>
+        <hr class="my-4">
+        <div class="is-flex is-align-items-center is-justify-content-space-between">
+          <button id="actor" class="button is-ghost has-text-text is-gap-2 px-2" aria-label="個人設定" title="個人設定"></button>
+          <button type="button" class="logout button is-ghost has-text-text" aria-label="ログアウト" title="ログアウト" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#logout"/></svg></button>
+        </div>
+      </div>
+    </aside>
+    <button type="button" id="shade" class="modal-background" aria-label="メニューを閉じる"></button>
+    <main class="page is-flex-grow-1">
+      <header class="navbar is-flex is-align-items-center is-gap-1" aria-label="プロジェクトの操作">
+        <button id="toggle" class="button is-ghost has-text-text" aria-label="メニューの開閉" aria-controls="sidebar" title="メニューの開閉"><svg class="icon" aria-hidden="true"><use href="/icons.svg#panel"/></svg></button>
+        <div id="project-name" class="clip has-text-weight-semibold has-text-text mx-2"></div>
+        <button id="edit-project" class="button is-ghost has-text-text" aria-label="プロジェクトを編集" title="プロジェクトを編集"><svg class="icon" aria-hidden="true"><use href="/icons.svg#edit"/></svg></button>
+        <button id="project-members" class="button is-link is-soft is-small ml-2" data-manage="members" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#group"/></svg><span>メンバー</span></button>
+        <button id="refresh" class="button is-ghost has-text-text ml-auto" aria-label="最新の状態に更新" title="最新の状態に更新"><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"/></svg></button>
+      </header>
+      <!--
+      [コンポーネント概要]
+      #empty-project は参加中のプロジェクトがない場合に作成方法または参加方法を案内します。
+      #filters の検索・絞り込み条件は全画面で共通です。
+      #content は選択した画面のチケットと集計結果を表示します。
+      -->
+      <section id="empty-project" class="section has-text-centered" hidden>
+        <div class="box py-6 mx-auto">
+          <span class="is-size-3 has-text-link"><svg class="icon" aria-hidden="true"><use href="/icons.svg#folder"/></svg></span>
+          <h1 class="title is-5 my-4">参加中のプロジェクトはありません</h1>
+          <p class="hint has-text-text mb-5"></p>
+          <button class="button is-link" id="create-first-project"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus"/></svg><span>プロジェクトを作成</span></button>
+        </div>
+      </section>
+      <div class="canvas">
+        <div class="level is-mobile mb-5">
+          <div class="is-flex is-align-items-center is-gap-2">
+            <h1 id="heading" class="title is-4 mb-0"></h1>
+            <span id="count" class="tag is-link is-soft is-rounded" aria-live="polite"></span>
+          </div>
+          <button id="add-issue" class="button is-link"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus"/></svg><span>チケットを作成</span></button>
+        </div>
+        <form id="filters" class="field is-grouped is-grouped-multiline is-align-items-center mb-5" role="search">
+          <div class="control has-icons-left is-expanded">
+            <input class="input" type="search" name="query" aria-label="チケットを検索" placeholder="チケットを検索" autocomplete="off">
+            <svg class="icon is-left p-3" aria-hidden="true"><use href="/icons.svg#search"/></svg>
+          </div>
+          <div class="control"><div class="select is-fullwidth"><select name="assignee" aria-label="担当者で絞り込む"></select></div></div>
+          <div class="control"><div class="select is-fullwidth"><select name="kind" aria-label="種別で絞り込む"></select></div></div>
+          <div class="control"><div class="select is-fullwidth"><select name="priority" aria-label="優先度で絞り込む"></select></div></div>
+          <div class="control"><div class="select is-fullwidth"><select name="status" aria-label="状態で絞り込む"></select></div></div>
+          <label class="checkbox"><input name="late" type="checkbox"> 期限超過</label>
+          <button id="mine" type="button" class="button is-link is-soft" title="自分または所属グループが担当するチケット"><svg class="icon" aria-hidden="true"><use href="/icons.svg#user"/></svg><span>自分の担当</span></button>
+          <button id="clear-filters" type="button" class="button is-ghost" hidden>解除</button>
+        </form>
+        <section id="content" aria-labelledby="heading"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ---------------------------------------- -->
+  <!--
+  [コンポーネント概要]
+  #theme でシステム連動・ライト・ダークから選択し、このブラウザーに保存します。
+  #personal-dialog はパスワード変更と個人用 MCP トークンの発行・失効に使います。
+  #token-result には新しく発行したトークンだけを表示し、閉じたときに値を消去します。
+  下部のリンクからログイン画面と同じ OSS 一覧を別のタブで開けます。
+  -->
+  <dialog id="personal-dialog" class="modal" aria-labelledby="personal-title">
+    <div class="modal-card">
+      <header class="modal-card-head"><h2 id="personal-title" class="modal-card-title has-text-weight-semibold">個人設定</h2><button type="button" class="delete dismiss" aria-label="閉じる"></button></header>
+      <div class="modal-card-body">
+        <p class="has-text-text mb-5" id="personal-name"></p>
+        <div class="field">
+          <label class="label" for="theme">表示テーマ</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="theme">
+                <option value="system">システム設定に合わせる</option>
+                <option value="light">ライト</option>
+                <option value="dark">ダーク</option>
+              </select>
+            </div>
+          </div>
+          <p class="help">このブラウザーのログイン画面とすべてのプロジェクトに適用します。</p>
+          <p class="help is-danger" id="theme-warning" hidden>ブラウザーに設定を保存できないため、今回の表示にのみ適用します。</p>
+        </div>
+        <hr>
+        <form id="password-form" method="post">
+          <h3 class="title is-5 mb-4">パスワードを変更</h3>
+          <div class="field"><label class="label" for="current-password">現在のパスワード</label><div class="control"><input class="input" type="password" id="current-password" name="password" required autocomplete="current-password"></div></div>
+          <div class="field"><label class="label" for="change-newPassword">新しいパスワード <small class="has-text-weight-normal has-text-text ml-1">8〜72 バイト</small></label><div class="control"><input class="input" type="password" id="change-newPassword" name="newPassword" required autocomplete="new-password"></div></div>
+          <div class="field"><label class="label" for="change-confirm">新しいパスワードの確認</label><div class="control"><input class="input" type="password" id="change-confirm" name="confirm" required autocomplete="new-password"></div></div>
+          <p class="help">変更すると、ほかの端末のログインと MCP トークンが失効します。</p>
+          <p class="error help is-danger" role="alert"></p>
+          <footer class="buttons is-right mt-4"><button type="submit" class="button is-link">パスワードを変更</button></footer>
+        </form>
+        <hr>
+        <form id="token-form" method="post">
+          <h3 class="title is-5 mb-2">MCP トークン</h3>
+          <p class="has-text-text mb-4" id="token-status"></p>
+          <div class="field"><label class="label" for="token-password">現在のパスワード</label><div class="control"><input class="input" type="password" id="token-password" name="password" required autocomplete="current-password"></div></div>
+          <p class="error help is-danger" role="alert"></p>
+          <footer class="buttons is-right mt-4">
+            <button type="submit" class="button is-danger is-soft" value="revoke">失効</button>
+            <button type="submit" class="button is-link" value="issue">発行</button>
+          </footer>
+          <label id="token-result" class="label" hidden>この画面で一度だけ表示します<input class="input mt-2" readonly autocomplete="off" aria-label="発行したトークン"></label>
+        </form>
+        <hr>
+        <p class="has-text-centered is-size-7"><a href="/oss" target="_blank" rel="noopener">使用している OSS 一覧</a></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!--
+  [コンポーネント概要]
+  #project-dialog はプロジェクト名・説明を編集し、グループへの割り当ての可否を選択します。
+  #after-create は新規プロジェクトで続けてメンバーを登録するときに使います。
+  -->
+  <dialog id="project-dialog" class="modal" aria-labelledby="project-title">
+    <form id="project-form" class="modal-card">
+      <header class="modal-card-head"><h2 id="project-title" class="modal-card-title has-text-weight-semibold"></h2><button type="button" class="delete dismiss" aria-label="閉じる"></button></header>
+      <div class="modal-card-body">
+        <div class="field"><label class="label" for="project-name-input">プロジェクト名</label><div class="control"><input class="input" type="text" id="project-name-input" name="name" required maxlength="80"></div></div>
+        <div class="field"><label class="label" for="project-description">説明</label><div class="control"><textarea class="textarea" id="project-description" name="description" rows="4" maxlength="10000"></textarea></div></div>
+        <div class="field">
+          <label class="label" for="assignment">グループへのチケット割り当て</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="assignment" name="groupAssignment">
+                <option value="">既定の設定を使用</option>
+                <option value="true">オン（個人とグループ）</option>
+                <option value="false">オフ（個人のみ）</option>
+              </select>
+            </div>
+          </div>
+          <p class="help">オフにしても、グループの参加権限と、すでに割り当てたチケットは維持します。</p>
+        </div>
+        <label id="after-create" class="checkbox mt-3"><input type="checkbox" id="invite-after" checked> 作成後にメンバーを設定する</label>
+        <p class="error help is-danger" role="alert"></p>
+      </div>
+      <footer class="modal-card-foot is-justify-content-flex-end is-gap-3">
+        <button type="button" class="button dismiss">キャンセル</button><button class="button is-link" type="submit">保存</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ---------------------------------------- -->
+  <!--
+  [コンポーネント概要]
+  #issue-dialog はチケット、確認項目、コメントと作業記録を扱います。
+  #issue-form の変更は下部の #save-issue でまとめて送信します。
+  #family から上位と直下のチケットを開いたり子を作成したりできます。
+  #parent は自身と子孫を除いた同じプロジェクトのチケットから親を選びます。
+  #comment はチケット編集と独立して履歴を追記します。
+  #attachment は画像の選択とコメント欄への貼り付けを受け付けます。
+  -->
+  <dialog id="issue-dialog" class="modal" aria-labelledby="issue-heading">
+    <div class="modal-card">
+      <header class="modal-card-head"><h2 id="issue-heading" class="modal-card-title has-text-weight-semibold"></h2><button type="button" class="delete dismiss" aria-label="閉じる"></button></header>
+      <div class="modal-card-body">
+        <section id="family" class="mb-4" hidden></section>
+        <form id="issue-form">
+          <div class="field" id="template-label"><label class="label" for="issue-template">テンプレート</label><div class="control"><div class="select is-fullwidth"><select id="issue-template" name="template"></select></div></div></div>
+          <div class="field"><label class="label" for="issue-title">件名</label><div class="control"><input class="input" type="text" id="issue-title" name="title" required maxlength="200" placeholder="作業内容を簡潔に入力"></div></div>
+          <div class="field"><label class="label" for="parent">親チケット</label><div class="control"><div class="select is-fullwidth"><select id="parent" name="parentId"></select></div></div></div>
+          <div class="fixed-grid has-3-cols has-2-cols-mobile mb-4">
+            <div class="grid">
+                <div class="cell"><label class="label" for="issue-kind">種別</label><div class="control"><div class="select is-fullwidth"><select id="issue-kind" name="kind"></select></div></div></div>
+                <div class="cell"><label class="label" for="issue-status">状態</label><div class="control"><div class="select is-fullwidth"><select id="issue-status" name="status"></select></div></div></div>
+                <div class="cell"><label class="label" for="issue-priority">優先度</label><div class="control"><div class="select is-fullwidth"><select id="issue-priority" name="priority"></select></div></div></div>
+                <div class="cell"><label class="label" for="issue-assignee">担当者</label><div class="control"><div class="select is-fullwidth"><select id="issue-assignee" name="assignee"></select></div></div></div>
+                <div class="cell"><label class="label" for="issue-start">開始日</label><div class="control"><input class="input" type="date" id="issue-start" name="start" min="0001-01-01" max="9999-12-31"></div></div>
+                <div class="cell"><label class="label" for="issue-due">期日</label><div class="control"><input class="input" type="date" id="issue-due" name="due" min="0001-01-01" max="9999-12-31"></div></div>
+            </div>
+          </div>
+          <div class="field"><label class="label" for="issue-description">説明</label><div class="control"><textarea class="textarea" id="issue-description" name="description" rows="3" maxlength="10000" placeholder="詳細や完了条件を入力"></textarea></div></div>
+          <div class="is-flex is-align-items-center is-justify-content-space-between">
+            <h3 class="label mb-0">チェックリスト</h3>
+            <button class="button is-link is-soft is-small" type="button" id="add-check"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus"/></svg><span>項目を追加</span></button>
+          </div>
+          <div id="checks" class="mt-3"></div>
+          <p class="error help is-danger" role="alert"></p>
+        </form>
+        <section id="activity">
+          <hr>
+          <h3 class="title is-5 mb-4">コメント・作業記録 <span class="tag is-soft" id="total-time"></span></h3>
+          <form id="comment">
+            <textarea class="textarea mb-3" name="body" aria-label="コメント" rows="2" placeholder="コメントを入力、または画像を貼り付け" maxlength="10000"></textarea>
+            <div id="attachment" class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-3 mb-4">
+              <div class="file is-small">
+                <label class="file-label" id="pick-image">
+                  <input class="file-input" type="file" id="file" accept="image/png,image/jpeg">
+                  <span class="file-cta"><span class="file-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#attachment"/></svg></span><span class="file-label">画像を添付</span></span>
+                </label>
+              </div>
+              <small class="has-text-text" id="limit">PNG・JPEG 1枚、4 MiB まで</small>
+              <img id="preview" alt="送信する画像" hidden>
+              <button type="button" id="remove-image" class="button is-danger is-soft is-small" hidden>取り消す</button>
+            </div>
+            <footer class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-3">
+              <label class="is-flex is-align-items-center is-gap-2">作業時間<input class="input" name="minutes" type="number" min="0" max="1440" placeholder="0">分</label>
+              <button class="button is-link is-soft ml-auto" type="submit">記録する</button>
+            </footer>
+            <p class="error help is-danger" role="alert"></p>
+          </form>
+          <ol id="events" class="mt-5"></ol>
+        </section>
+      </div>
+      <footer class="modal-card-foot is-justify-content-flex-end is-gap-3">
+        <button type="button" class="button dismiss">キャンセル</button>
+        <button class="button is-link" type="submit" id="save-issue" form="issue-form">保存</button>
+      </footer>
+    </div>
+  </dialog>
+  <!--
+  [コンポーネント概要]
+  #viewer は履歴から開いた画像を表示します。#notice は操作の結果を一時的に通知します。
+  -->
+  <dialog id="viewer" class="modal" aria-labelledby="viewer-title">
+    <div class="modal-card">
+      <header class="modal-card-head"><h2 id="viewer-title" class="modal-card-title has-text-weight-semibold">添付画像</h2><button type="button" class="delete dismiss" aria-label="閉じる"></button></header>
+      <div class="modal-card-body has-text-centered"><img alt="記録に添付された画像"></div>
+    </div>
+  </dialog>
+  <div id="notice" class="notification is-link" role="status" hidden></div>
+  <noscript>この画面を利用するにはブラウザーの JavaScript を有効にしてください。</noscript>
+</body>
+</html>

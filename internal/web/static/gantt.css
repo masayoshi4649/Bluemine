@@ -1,0 +1,233 @@
+/* 表示月と子孫の期間
+---------------------------------------- */
+.gantt {
+  --step: 20px;
+  --subject: clamp(306px, 25vw, 430px);
+  --rail: var(--bulma-text-strong);
+}
+
+.gantt-picker.input { width: 9rem; }
+.legend-range::before {
+  content: "";
+  width: 24px;
+  height: 4px;
+  border: 2px solid var(--rail);
+  border-bottom: none;
+}
+
+/* 固定見出しと、左の件名を右の工程にそろえる共通の行
+---------------------------------------- */
+.gantt-scroll {
+  isolation: isolate;
+  overflow: auto;
+  max-height: max(320px, calc(100dvh - 335px));
+  border-block: 1px solid var(--bulma-border);
+  scroll-padding: 60px 0 0 var(--subject);
+}
+.gantt-grid { position: relative; min-width: calc(var(--subject) + var(--timeline)); }
+.gantt-row {
+  display: grid;
+  grid-template-columns: var(--subject) minmax(0, 1fr);
+  min-height: 40px;
+  --row: var(--bulma-scheme-main);
+}
+.gantt-row + .gantt-row { border-top: 1px solid var(--bulma-border-weak); }
+.gantt-row.parent { --row: var(--bulma-scheme-main-bis); }
+.gantt-row.parent .gantt-title { font-weight: var(--bulma-weight-bold); }
+.gantt-row.context .gantt-title { --bulma-button-ghost-color: var(--bulma-text-weak); }
+.gantt-project, .gantt-row[data-issue]:is(:hover, :focus-within) { --row: var(--bulma-link-soft); }
+.gantt-project .gantt-track, .gantt-row[data-issue]:is(:hover, :focus-within) .gantt-track {
+  background: hsla(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-l), 0.06);
+}
+.gantt-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  --row: var(--bulma-scheme-main-bis);
+  background: var(--row);
+  box-shadow: 0 1px 0 var(--bulma-border);
+}
+.gantt-subject {
+  display: flex;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  align-items: center;
+  background: var(--row);
+  padding: 0 6px;
+  border-right: 1px solid var(--bulma-border);
+}
+
+/* 親子の開閉と接続線
+---------------------------------------- */
+.gantt-icon { flex: none; width: 26px; height: 26px; }
+.gantt-icon[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.gantt .gantt-title {
+  --bulma-button-ghost-color: var(--bulma-text-strong);
+  --bulma-control-size: 0.875rem;
+  gap: 6px;
+  justify-content: start;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.gantt-title .tag { flex: none; }
+.gantt-title .has-text-grey { font-size: var(--bulma-size-7); }
+.gantt-indent {
+  flex: none;
+  position: relative;
+  align-self: stretch;
+  width: var(--step);
+}
+.gantt-indent.through::before, .gantt-indent.elbow::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  height: calc(100% + 1px);
+  border-left: 1px solid var(--bulma-text-weak);
+}
+.gantt-indent.elbow::after {
+  height: calc(50% + 1px);
+  width: calc(var(--step) - 11px);
+  border-bottom: 1px solid var(--bulma-text-weak);
+}
+
+/* 目盛りと縦罫線
+---------------------------------------- */
+.gantt-months, .gantt-ticks, .gantt-guides { display: flex; }
+.gantt-months > span, .gantt-ticks > span, .gantt-guides > span {
+  flex: 1 0 0;
+  min-width: 0;
+  text-align: center;
+  box-shadow: inset 1px 0 var(--bulma-border-weak);
+}
+.gantt-months { line-height: 23px; border-bottom: 1px solid var(--bulma-border); }
+.gantt-ticks { position: relative; }
+.gantt-ticks > span { line-height: 16px; padding: 3px 0; }
+.gantt-ticks small { display: block; line-height: 14px; }
+.gantt-ticks .plan-today { background: var(--bulma-link); color: var(--bulma-link-invert); }
+.gantt-guides {
+  position: absolute;
+  inset: 0 0 0 var(--subject);
+  pointer-events: none;
+}
+.gantt-guides :is(.plan-sat, .plan-sun) { background: var(--bulma-scheme-main-bis); }
+.gantt-guides .first-day { box-shadow: inset 1px 0 var(--bulma-text-weak); }
+.gantt-guides .monday { box-shadow: inset 1px 0 var(--bulma-border); }
+.gantt-guides .plan-today { background: var(--bulma-link-soft); }
+.gantt-guides .plan-today::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 100%;
+  margin: auto;
+  border-left: 1px dashed var(--bulma-link);
+}
+.compact .gantt-ticks > span, .compact .gantt-guides > :not(.monday, .first-day) { box-shadow: none; }
+.compact .gantt-ticks > span { position: relative; height: 25px; }
+.compact .gantt-ticks .week { position: absolute; left: 2px; top: 4px; }
+.compact .gantt-ticks .plan-today { color: var(--bulma-link-on-scheme); background: var(--bulma-link-soft); }
+.compact .gantt-ticks > span:nth-last-child(-n+4) .week { right: 0; left: auto; }
+
+/* 集計線と工程バー
+---------------------------------------- */
+.gantt-track { position: relative; overflow: clip; }
+.gantt-summary {
+  position: absolute;
+  top: 5px;
+  height: 6px;
+  border: 2px solid var(--rail);
+  border-top-width: 3px;
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+}
+.gantt-project .gantt-summary {
+  top: calc(50% - 2px);
+  border: 0;
+  height: 4px;
+  background: var(--bulma-link-bold);
+}
+.gantt-project .gantt-summary::before, .gantt-project .gantt-summary::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: inherit;
+}
+.gantt-project .gantt-summary::after { right: 0; }
+.gantt-track .gantt-bar {
+  position: absolute;
+  top: calc(50% - 9px);
+  height: 18px;
+  border: 0;
+}
+.parent .gantt-bar { top: calc(50% - 6px); }
+.gantt-track .single { border-radius: 10px; background-image: repeating-linear-gradient(135deg, #ffffff45 0 3px, transparent 3px 6px); }
+.gantt-track .before { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.gantt-track .after { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.gantt-status {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  line-height: 18px;
+  pointer-events: none;
+  color: var(--bulma-text);
+}
+.label-left .gantt-status { right: calc(100% + 8px); left: auto; }
+.label-inside .gantt-status { left: 10px; color: inherit; font-weight: var(--bulma-weight-bold); }
+
+/* 期間のドラッグ編集
+---------------------------------------- */
+.gantt-bar.editable { cursor: grab; user-select: none; touch-action: none; }
+.gantt-bar .grip {
+  position: absolute;
+  height: 26px;
+  width: 12px;
+  top: -4px;
+  cursor: ew-resize;
+  display: grid;
+  place-items: center;
+}
+.grip[data-handle="start"] { left: -3px; }
+.grip[data-handle="due"] { right: -3px; }
+.gantt-bar.before .grip:first-child, .gantt-bar.after .grip:last-child { display: none; }
+.gantt-bar .grip::after { content: ""; height: 10px; width: 2px; border-radius: 2px; background: #ffffff90; }
+.gantt-bar:is(:hover, :focus) .grip::after { background: var(--bulma-white); height: 13px; }
+.compact .gantt-bar:not(:hover) .grip::after { display: none; }
+.compact .grip[data-handle="start"] { left: -7px; }
+.compact .grip[data-handle="due"] { right: -7px; }
+.compact .short .grip[data-handle="start"] { left: -11px; }
+.compact .short .grip[data-handle="due"] { right: -11px; }
+.compact .short:hover .grip::after { background: var(--rail); }
+.gantt-track.dragging .gantt-bar { cursor: grabbing; }
+.gantt-track.unscheduled { cursor: crosshair; touch-action: pan-y; user-select: none; }
+.gantt-track .gantt-blank, .gantt-track .jump {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 10px;
+}
+.gantt-track .jump.next { left: auto; right: 10px; }
+.gantt-track.dragging .gantt-blank { display: none; }
+.gantt-tip { z-index: 3; pointer-events: none; }
+
+/* 狭い画面
+---------------------------------------- */
+@media (max-width: 768px) {
+  .gantt { --step: 16px; --subject: min(45vw, 290px); }
+  .gantt-subject { padding-inline: 2px; }
+  .gantt-icon { width: 20px; }
+  .gantt .gantt-title { gap: 3px; --bulma-control-size: var(--bulma-size-7); }
+  .gantt-indent::before, .gantt-indent::after { left: 9px; }
+  .gantt-grid:not(.compact) .gantt-months { display: none; }
+}
+@media (max-width: 500px) {
+  .gantt { --subject: 49vw; }
+  .gantt .gantt-title { flex-direction: column; align-items: start; gap: 0; }
+  .gantt-title .clip { width: 100%; }
+  .gantt-title .has-text-grey { font-size: 10px; }
+  .gantt-indent:has(+ .gantt-indent + .gantt-indent) { display: none; }
+}

@@ -1,0 +1,31 @@
+/* ボードは列の順を固定し、狭い画面では状態ごとに横へスクロールします。
+---------------------------------------- */
+.board {
+  min-height: max(24rem, 100dvh - 17rem);
+  scroll-snap-type: x proximity;
+}
+.board .column { min-width: 15rem; scroll-snap-align: start; }
+.board .column.drop { box-shadow: inset 0 0 0 2px var(--bulma-link); }
+.board .card { overflow-wrap: anywhere; }
+.board .card:hover { outline: 1px solid var(--bulma-link); }
+.board .card[draggable="true"] { cursor: grab; }
+.board .card.dragging { opacity: .5; }
+.owner { min-width: 0; max-width: 100%; }
+@media (max-width: 768px) {
+  .board .column { min-width: min(82vw, 20rem); }
+}
+
+/* チケット一覧、集計、階層と親子へのリンク
+---------------------------------------- */
+.table-container .table th { white-space: nowrap; }
+.table .link {
+  min-width: 11rem;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table .owner { max-width: 12rem; }
+.report .progress { min-width: 8rem; }
+.branch .fold, .branch .tree-leaf { width: 2rem; }
+.branch .fold[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.relations .link { max-width: 15rem; }

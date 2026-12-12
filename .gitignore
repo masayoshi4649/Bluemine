@@ -32,3 +32,11 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# 実行ファイル、保存データ、端末固有の利用者設定
+/Bluemine
+/bluemine
+/dist/
+/data/
+/conf/users.toml
+/conf/*.local.toml

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OSS 一覧とライセンス | Bluemine</title>
+  <script src="/theme.js"></script>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/bulma/bulma.min.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="scheme-bis">
+  <!--
+  [コンポーネント概要]
+  #oss はログインなしで開けるライセンス一覧です。先頭のロゴからトップページへ移動できます。
+  表示テーマはシステムの配色または個人設定で選んだ値に従います。
+  -->
+  <main id="oss" class="section">
+    <div class="container is-max-desktop">
+      <header class="mb-5">
+        <a href="/" class="is-inline-flex is-align-items-center is-gap-2 mb-4 has-text-weight-semibold" aria-label="Bluemine に戻る">
+          <img src="/mark.svg" width="40" height="29" alt="">Bluemine
+        </a>
+        <h1 class="title is-3 is-size-4-mobile mb-3">OSS 一覧とライセンス</h1>
+        <p>項目を開くと、著作権表示とライセンスの原文を確認できます。</p>
+      </header>
+
+      <!-- ---------------------------------------- -->
+      <!--
+      [コンポーネント概要]
+      本体と外部のソフトウェア・素材を区分して表示します。
+      summary を選択すると該当する details だけを開閉します。原文はすべて同梱しています。
+      -->
+      {{range .}}
+      {{if .Title}}<h2 class="title is-5 mt-6 mb-3">{{.Title}}</h2>{{end}}
+      <div class="box p-0">
+        {{range .Items}}
+        <details>
+          <summary class="p-4 is-clickable">
+            <span class="tag is-link is-soft is-pulled-right ml-2">{{.License}}</span>
+            <strong>{{.Name}}</strong>
+            {{if .Version}}<span class="is-size-7 ml-1">{{.Version}}</span>{{end}}
+            {{if .Description}}<span class="is-block is-size-7 mt-1 ml-4">{{.Description}}</span>{{end}}
+          </summary>
+          {{if eq .Name "Go Gopher"}}
+          <p class="px-4 pb-3 is-size-7">
+            外部サイトで確認する　
+            <a href="https://go.dev/blog/gopher" target="_blank" rel="noopener noreferrer">原作の紹介</a> ・
+            <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener noreferrer">ライセンスの日本語概要</a>
+          </p>
+          {{end}}
+          <pre class="is-size-7" lang="en" tabindex="0" aria-label="{{.Name}} のライセンス原文">{{.Notice}}</pre>
+        </details>
+        {{end}}
+      </div>
+      {{end}}
+    </div>
+  </main>
+</body>
+</html>

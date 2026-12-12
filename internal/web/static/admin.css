@@ -1,0 +1,5 @@
+/* 長い利用者名を折り返し、ボタンにも Bulma のパネル項目と同じ操作時の色を適用します。 */
+#admin-dialog { overflow-wrap: anywhere; }
+#admin-dialog button.panel-block:is(:hover, :focus-visible) {
+  background-color: var(--bulma-panel-block-hover-background-color);
+}

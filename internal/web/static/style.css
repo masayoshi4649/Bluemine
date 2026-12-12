@@ -1,0 +1,159 @@
+/* Bulma 共通設定と同梱の SVG アイコン
+---------------------------------------- */
+html:root {
+  color-scheme: var(--bulma-scheme-brightness);
+  --bulma-body-size: 15px;
+  --bulma-size-small: .8125rem;
+  --bulma-size-7: .8125rem;
+  --bulma-family-primary: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+  --bulma-link-h: 223deg;
+  --bulma-link-s: 77%;
+  --bulma-link-l: 52%;
+  --bulma-link-on-scheme-l: clamp(44%, var(--bulma-text-l), 75%);
+  --bulma-text-weak-l: clamp(44%, var(--bulma-text-l), 62%);
+  accent-color: var(--bulma-link);
+  font-variant-numeric: tabular-nums;
+  overflow-y: auto;
+}
+[hidden] { display: none !important; }
+svg.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clip {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.help:empty { display: none; }
+
+/* ブラウザーの配色と Bulma のテーマ切り替えで同じ背景・文字色を使います。
+---------------------------------------- */
+.scheme-bis { background-color: var(--bulma-scheme-main-bis); }
+.scheme-ter { background-color: var(--bulma-scheme-main-ter); }
+.tag.is-soft {
+  --bulma-tag-background-l: var(--bulma-soft-l);
+  --bulma-tag-color-l: var(--bulma-soft-invert-l);
+}
+.notification.is-soft {
+  --bulma-notification-background-l: var(--bulma-soft-l);
+  --bulma-notification-color-l: var(--bulma-soft-invert-l);
+}
+.input, .textarea { --bulma-input-placeholder-color: var(--bulma-text-weak); }
+dialog { color: var(--bulma-text); }
+
+/* OSS 一覧では長いモジュール名と原文も画面幅で折り返します。
+---------------------------------------- */
+#oss summary, #oss pre { overflow-wrap: anywhere; }
+#oss details + details { border-top: 1px solid var(--bulma-border-weak); }
+#oss summary:hover { background-color: var(--bulma-scheme-main-ter); }
+#oss pre { white-space: pre-wrap; max-height: 50vh; }
+
+/* ログインと作業画面の配置
+---------------------------------------- */
+#entry .box { width: min(100%, 60rem); }
+.landscape {
+  background: center / cover url("/landscape.svg");
+  filter: brightness(clamp(60%, calc(var(--bulma-scheme-main-l) + 50%), 100%));
+}
+.intro { width: 100%; padding: clamp(1.5rem, 4vw, 3.5rem); }
+#workspace { min-height: 100dvh; }
+#sidebar {
+  display: none;
+  flex: 0 0 15.5rem;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 15.5rem;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--bulma-scheme-main);
+  border-right: 1px solid var(--bulma-border-weak);
+  --bulma-menu-list-link-padding: .7em .85em;
+  --bulma-menu-item-radius: var(--bulma-radius);
+}
+.expanded #sidebar { display: flex; }
+#sidebar > * { flex-shrink: 0; }
+#sidebar #projects { flex-shrink: 1; min-height: 3rem; overflow-y: auto; }
+#projects {
+  --bulma-menu-item-selected-color-l: var(--bulma-bold-l);
+  --bulma-menu-item-selected-background-l: var(--bulma-soft-l);
+}
+.menu-list li + li { margin-top: .25rem; }
+#actor, .page { min-width: 0; }
+#actor { max-width: calc(100% - 2.75rem); }
+#shade { display: none; }
+.page { --gutter: clamp(1.5rem, 2.1vw, 3.5rem); }
+.page .navbar {
+  padding: .75rem var(--gutter);
+  border-bottom: 1px solid var(--bulma-border-weak);
+}
+#empty-project > .box { max-width: 40rem; }
+.canvas { padding: var(--gutter); }
+#filters .is-expanded { min-width: 12rem; }
+#filters .select { max-width: 13rem; }
+
+/* ブラウザー標準のダイアログでフォーカスと Esc 操作を保ち、表示は Bulma に揃えます。
+---------------------------------------- */
+dialog.modal[open] {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border: none;
+  background: transparent;
+  padding: 1rem;
+  --bulma-modal-content-width: 44rem;
+  --bulma-modal-card-head-padding: 1.25rem 1.5rem;
+  --bulma-modal-card-body-padding: 1.5rem;
+  --bulma-modal-card-title-size: var(--bulma-size-5);
+}
+dialog.modal::backdrop { background: hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), 12%, .46); }
+html:has(dialog[open]) { overflow: hidden; }
+.modal-card {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--bulma-radius-large);
+}
+#issue-dialog { --bulma-modal-content-width: 52rem; }
+#issue-form .cell { min-width: 0; }
+#comment input[type="number"] { width: 6rem; }
+#preview { max-width: 9rem; max-height: 6rem; }
+#viewer { --bulma-modal-content-width: 72rem; }
+#events { overflow-wrap: anywhere; }
+#events p { white-space: pre-wrap; }
+#notice {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 45;
+  max-width: min(30rem, 90vw);
+  pointer-events: none;
+}
+
+/* 狭い画面のメニューと絞り込み
+---------------------------------------- */
+@media (max-width: 768px) {
+  .page { --gutter: 1rem; }
+  #sidebar { position: fixed; inset: 0 auto 0 0; z-index: 42; max-width: 88vw; }
+  .expanded #shade { display: block; position: fixed; inset: 0; z-index: 41; background: rgb(0 0 0 / 30%); }
+  .page .navbar { padding-inline: .5rem; }
+  #filters .control { flex: 1 0 42%; min-width: 0; }
+  #filters .is-expanded { flex-basis: 100%; }
+  #filters .select { max-width: none; }
+  #heading { font-size: clamp(1rem, 4.8vw, var(--bulma-size-5)); }
+  #add-issue { font-size: .85rem; padding-inline: .7em; }
+  dialog.modal[open] {
+    padding: .5rem;
+    --bulma-modal-card-head-padding: 1rem;
+    --bulma-modal-card-body-padding: 1rem;
+  }
+}

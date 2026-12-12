@@ -1,0 +1,6 @@
+# -mcp 指定時だけ使う、端末内の標準入出力による連携です。
+# 接続するクライアントを確認してから有効にしてください。
+[mcp]
+enabled = false
+allow_write = false
+# 利用者のトークンは環境変数 BLUEMINE_MCP_TOKEN から取得します。

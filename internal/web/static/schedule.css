@@ -1,0 +1,12 @@
+/* ガントとカレンダーの横幅を親要素内に収めます。
+---------------------------------------- */
+.plan-panel { min-width: 0; contain: inline-size; font-variant-numeric: tabular-nums; }
+.plan-panel .plan-sat { color: var(--bulma-link-on-scheme); }
+.plan-panel .plan-sun { color: var(--bulma-danger-on-scheme); }
+
+/* 1 日分の列幅と予定を入れる高さを確保します。
+---------------------------------------- */
+.plan-calendar { min-width: 770px; table-layout: fixed; }
+.plan-calendar td { height: 104px; vertical-align: top; }
+.plan-calendar td:is(.plan-sun, .plan-sat) { background: var(--bulma-scheme-main-bis); }
+.plan-calendar td.plan-today { background: var(--bulma-link-soft); }

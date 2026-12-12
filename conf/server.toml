@@ -1,0 +1,7 @@
+# 最初の管理者はループバックで登録します。端末外へ公開する前に HTTPS を構成してください。
+[server]
+name = "Bluemine"
+listen = "127.0.0.1:8080"
+
+# 相対パスの基準は conf の親フォルダです。
+database = "data/bluemine.db"
